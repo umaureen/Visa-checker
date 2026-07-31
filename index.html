@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visa Requirements Checker</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="vc-page">
+  <header class="vc-header">
+    <h1>Visa Requirements Checker</h1>
+    <p>Check visa requirements for your travel destinations</p>
+  </header>
+
+  <div id="config-warning" class="vc-warning" hidden>
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <span>No API key configured. Add your RapidAPI key to <code>api-key.js</code> to use this app (see README).</span>
+  </div>
+
+  <main class="vc-container">
+
+    <section class="vc-panel">
+      <h2><i class="fa-solid fa-magnifying-glass-location"></i> Check Specific Destination</h2>
+      <div class="vc-pair">
+        <div class="vc-field">
+          <label for="from-country">From (Your Country)</label>
+          <input id="from-country" type="text" placeholder="e.g. United States" autocomplete="off">
+          <div id="from-country-list" class="vc-suggestions"></div>
+        </div>
+        <i class="fa-solid fa-arrow-right vc-arrow"></i>
+        <div class="vc-field">
+          <label for="to-country">To (Destination)</label>
+          <input id="to-country" type="text" placeholder="e.g. France" autocomplete="off">
+          <div id="to-country-list" class="vc-suggestions"></div>
+        </div>
+      </div>
+      <button id="check-btn" class="vc-btn">Check Visa Requirements</button>
+
+      <div id="check-loading" class="vc-loading" hidden>
+        <div class="vc-spinner"></div><p>Loading visa requirements...</p>
+      </div>
+      <div id="check-error" class="vc-error" hidden>
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <p id="check-error-msg"></p>
+        <button id="check-retry" class="vc-btn vc-btn-outline">Retry</button>
+      </div>
+      <div id="check-result" class="vc-result" hidden></div>
+    </section>
+
+    <div class="vc-divider"><span>OR</span></div>
+
+    <section class="vc-panel">
+      <h2>Browse All Destinations</h2>
+      <div class="vc-field">
+        <label for="origin-country">Your Country/Region</label>
+        <input id="origin-country" type="text" placeholder="e.g. United States" autocomplete="off">
+        <div id="origin-country-list" class="vc-suggestions"></div>
+      </div>
+
+      <div class="vc-filters">
+        <div class="vc-field">
+          <label for="filter-visa">Visa Requirement</label>
+          <select id="filter-visa">
+            <option value="all">All</option>
+            <option value="free">Visa Free</option>
+            <option value="voa">Visa on Arrival</option>
+            <option value="required">Visa Required</option>
+            <option value="eta">eTA Required</option>
+          </select>
+        </div>
+        <div class="vc-field">
+          <label for="filter-region">Region</label>
+          <select id="filter-region">
+            <option value="all">All</option>
+            <option>Africa</option>
+            <option>Asia</option>
+            <option>Europe</option>
+            <option>North America</option>
+            <option>South America</option>
+            <option>Oceania</option>
+          </select>
+        </div>
+        <div class="vc-field">
+          <label for="sort-by">Sort By</label>
+          <select id="sort-by">
+            <option value="name">Country Name</option>
+            <option value="requirement">Visa Requirement</option>
+            <option value="region">Region</option>
+          </select>
+        </div>
+      </div>
+      <button id="search-btn" class="vc-btn">Search Destinations</button>
+    </section>
+
+    <div id="browse-loading" class="vc-loading" hidden>
+      <div class="vc-spinner"></div><p>Loading visa requirements...</p>
+    </div>
+    <div id="browse-error" class="vc-error" hidden>
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <p id="browse-error-msg"></p>
+      <button id="browse-retry" class="vc-btn vc-btn-outline">Retry</button>
+    </div>
+
+    <section id="stats" class="vc-stats" hidden>
+      <div class="vc-stat"><span id="stat-total" class="vc-stat-num">0</span><span>Total Countries</span></div>
+      <div class="vc-stat"><span id="stat-free" class="vc-stat-num">0</span><span>Visa Free</span></div>
+      <div class="vc-stat"><span id="stat-required" class="vc-stat-num">0</span><span>Visa Required</span></div>
+    </section>
+
+    <section id="results-section" class="vc-panel" hidden>
+      <div class="vc-results-head">
+        <h2>Visa Requirements</h2>
+        <div class="vc-view-toggle">
+          <button id="view-grid" class="vc-view-btn vc-active"><i class="fa-solid fa-table-cells"></i></button>
+          <button id="view-list" class="vc-view-btn"><i class="fa-solid fa-list"></i></button>
+        </div>
+      </div>
+      <div id="results-container" class="vc-results-grid"></div>
+      <div class="vc-pagination">
+        <button id="prev-page" class="vc-btn vc-btn-outline"><i class="fa-solid fa-chevron-left"></i> Previous</button>
+        <span id="page-label">Page 1 of 1</span>
+        <button id="next-page" class="vc-btn vc-btn-outline">Next <i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="vc-footer">
+    <p>Visa data provided by the <a href="https://rapidapi.com/travel-buddy-travel-buddy-default/api/visa-requirement" target="_blank" rel="noopener">Visa Requirement API</a> on RapidAPI, by Travel Buddy.</p>
+    <p>&copy; 2026 Visa Checker</p>
+  </footer>
+</div>
+
+<div id="modal-overlay" class="vc-modal-overlay" hidden>
+  <div class="vc-modal">
+    <button id="modal-close" class="vc-modal-close">&times;</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script src="api-key.js"></script>
+<script src="config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
